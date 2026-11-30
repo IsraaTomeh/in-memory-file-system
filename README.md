@@ -50,3 +50,10 @@ Notes
 * The file system is stored entirely in memory.
 * All files and directories start from an empty root directory (/).
 * Data is not saved after the program terminates.
+
+## Class Diagram
+
+The following diagram illustrates the main classes
+and their relationships in the project.
+
+![Class Diagram](class-diagram.png)
