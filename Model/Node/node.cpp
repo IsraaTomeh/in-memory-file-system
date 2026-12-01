@@ -32,6 +32,3 @@ std::string Node::getPath() const {
 
     return path + name;
 }
-
-
-

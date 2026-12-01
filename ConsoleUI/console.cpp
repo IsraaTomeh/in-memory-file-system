@@ -20,24 +20,30 @@ std::string Console::prompt(const std::string& label) {
     return line;
 }
 
-// Read and validate a non-negative integer from user input
-bool Console::promptNumber(const std::string& label, size_t& val) {
-    std::string s = prompt(label);
-
+// Parse a whole string as a non-negative integer (1-9 digits)
+bool Console::parseNumber(const std::string& text, size_t& out) {
     bool isDigit = std::all_of(
-        s.begin(),
-        s.end(),
+        text.begin(),
+        text.end(),
         [](unsigned char c) {
             return std::isdigit(c);
         }
     );
 
-    if (s.empty() || s.size() > 9 || !isDigit) {
-        std::cout << "[Fail] Error: enter a number (0-9).\n";
+    if (text.empty() || text.size() > 9 || !isDigit) {
         return false;
     }
 
-    val = std::stoul(s);
+    out = std::stoul(text);
+    return true;
+}
+
+// Read and validate a non-negative integer from user input
+bool Console::promptNumber(const std::string& label, size_t& val) {
+    if (!parseNumber(prompt(label), val)) {
+        std::cout << "[Fail] Error: enter a number (0-9).\n";
+        return false;
+    }
 
     return true;
 }
@@ -56,23 +62,16 @@ void Console::showMenu() const {
                  "0. Exit\n> ";
 }
 
-std::unique_ptr<Command> Console::readCommand(const std::string& choice) {
+std::unique_ptr<Command> Console::readCommand(size_t choice) {
 
-    if (choice.empty()) {
-        return nullptr;
-    }
-
-    switch (choice[0]) {
-        case '1':
+    switch (choice) {
+        case 1:
             return std::make_unique<CreateFileCommand>(prompt("File path: "));
-
-        case '2':
+        case 2:
             return std::make_unique<CreateDirectoryCommand>(prompt("Directory path: "));
-
-        case '3': {
+        case 3: {
             std::string path = prompt("File path: ");
             size_t offset, length;
-
             if (!promptNumber("Offset: ", offset) ||
                 !promptNumber("Length: ", length)) {
                 return nullptr;
@@ -81,10 +80,9 @@ std::unique_ptr<Command> Console::readCommand(const std::string& choice) {
             return std::make_unique<ReadCommand>(path, offset, length);
         }
 
-        case '4': {
+        case 4: {
             std::string path = prompt("File path: ");
             size_t offset;
-
             if (!promptNumber("Offset: ", offset)) {
                 return nullptr;
             }
@@ -93,24 +91,19 @@ std::unique_ptr<Command> Console::readCommand(const std::string& choice) {
 
             return std::make_unique<WriteCommand>(path, offset, data);
         }
-
-        case '5': {
+        case 5: {
             std::string path = prompt("Path: ");
             std::string newName = prompt("New name: ");
 
             return std::make_unique<RenameCommand>(path, newName);
         }
-
-        case '6':
+        case 6:
             return std::make_unique<DeleteCommand>(prompt("Path: "));
-
-        case '7':
+        case 7:
             return std::make_unique<ListCommand>(prompt("Directory path: "));
-
-        case '8':
+        case 8:
             return std::make_unique<InfoCommand>(prompt("Path: "));
-
-        case '9': {
+        case 9: {
             std::string path = prompt("File path: ");
             std::string val = prompt("Read-only? (y/n): ");
 
@@ -140,15 +133,23 @@ void Console::run() {
     while (true) {
         showMenu();
 
-        std::string choice;
-
-        if (!std::getline(std::cin, choice) || choice == "0"){
+        std::string input;
+        if (!std::getline(std::cin, input)){
             break;
         }
 
-        std::unique_ptr<Command> cmd= readCommand(choice);
+        size_t choice;
+        if (!parseNumber(input, choice)) {
+            std::cout << "[Fail] Error: invalid choice.\n";
+            continue;
+        }
 
-        if (cmd){
+        if (choice == 0) {
+            break;
+        }
+
+        std::unique_ptr<Command> cmd = readCommand(choice);
+        if (cmd) {
             printResult(*runner.run(*cmd, fs));
         }
     }

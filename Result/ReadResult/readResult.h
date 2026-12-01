@@ -11,7 +11,7 @@ public:
         bool success = false,
         std::string message = "",
         std::string data = "",
-        size_t bytesRead = 0
-    );
+        size_t bytesRead = 0);
+        
     std::string toString() const override;
 };

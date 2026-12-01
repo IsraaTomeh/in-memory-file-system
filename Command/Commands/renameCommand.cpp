@@ -19,7 +19,6 @@ Result RenameCommand::validate() const {
 
 std::unique_ptr<Result> RenameCommand::execute(FileSystem& fs) {
     Result result = validate();
-
     if (!result.success) {
         return std::make_unique<Result>(result);
     }

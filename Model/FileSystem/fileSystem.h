@@ -17,6 +17,11 @@ private:
    static bool validPathSyntax(const std::string& path);
    Result createEntry(const std::string& path, bool isDirectory);
 
+   Result validateRename(const Node* node, const std::string& newName) const;
+   Result validateRead(const Node* node, size_t offset) const;
+   Result validateWrite(const Node* node, size_t offset) const;
+   Result validateRemove(const Node* node) const;
+
 public:
    FileSystem();
 

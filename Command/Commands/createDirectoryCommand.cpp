@@ -6,21 +6,19 @@ CreateDirectoryCommand::CreateDirectoryCommand(std::string path)
 
 Result CreateDirectoryCommand::validate() const {
     Result result = validatePath();
-
     if (!result.success) {
         return result;
     }
     
     std::string name = lastPart(path);
-
     if (name.empty()) {
-        return {false, "Error: '/' already exists."};
+        return {false, "Error: the directory path must include a directory name."};
     }
 
     if (!validateName(name)) {
         return {false, std::format("Error: invalid directory name '{}'.", name)};
     }
-    
+
     return {true, "OK"};
 }
 

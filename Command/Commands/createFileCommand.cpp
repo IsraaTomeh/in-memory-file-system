@@ -10,9 +10,8 @@ Result CreateFileCommand::validate() const {
     }
     
     std::string name = lastPart(path);
-
     if (name.empty()) {
-        return {false, "Error: '/' already exists."};
+        return {false, "Error: the file path must include a file name."};
     }
 
     if (path.back() == '/') {

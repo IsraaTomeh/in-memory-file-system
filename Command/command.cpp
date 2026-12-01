@@ -30,7 +30,5 @@ std::string Command::lastPart(const std::string& path) {
 
     size_t st = str.find_last_of('/');
 
-    return st == std::string::npos
-        ? str
-        : str.substr(st + 1);
+    return st == std::string::npos ? str : str.substr(st + 1);
 }
