@@ -1,42 +1,49 @@
-#include "file.h"
+#include "Model/File/file.h"
 #include "string"
 
-File::File(std::string n) : Node(std::move(n)), readOnly(false){}
+File::File(std::string content)
+    : Node(std::move(content)), readOnly(false) {}
 
-size_t File::size() const{
+size_t File::size() const {
     return content.size();
 }
 
-bool File::isReadOnly()const{
+bool File::isReadOnly() const {
     return readOnly;
 }
 
-void File::setReadOnly(bool value){
-    readOnly=value;
+void File::setReadOnly(bool value) {
+    readOnly = value;
 }
 
-std::string File::read(size_t offset, size_t length)const{
-    return content.substr(offset,length);
+std::string File::read(size_t offset, size_t length) const {
+    return content.substr(offset, length);
 }
 
-void File::write(size_t offset, const std::string& data){
-    content.replace(offset,data.size(),data);
+bool File::write(size_t offset, const std::string& data) {
+    // To enforce read-only check 
+    if (readOnly) {
+        return false;
+    }
+
+    if (offset > content.size()) {
+        return false;
+    }
+    
+    content.replace(offset, data.size(), data);
+    return true;
 }
 
-bool File::isDirectory()const{
+bool File::isDirectory() const {
     return false;
 }
 
 std::string File::getInfo() const {
-    return "Type:File\nName: "+ name+
-     "\nPath: "+ getPath()+
-      "\nSize: " + std::to_string(content.size()) +
-       " bytes" +"\nRead-only: " + (readOnly ? "yes" : "no");
+    return std::format(
+        "Type: File\n"
+        "Name: {}\n"
+        "Path: {}\n"
+        "Size: {} bytes\n"
+        "Read-only: {}",
+        name, getPath(), content.size(), readOnly ? "yes" : "no");
 }
-
-
-
-
-
-
-

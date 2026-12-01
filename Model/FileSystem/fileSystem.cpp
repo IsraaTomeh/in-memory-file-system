@@ -1,230 +1,292 @@
-#include "fileSystem.h"
+#include "Model/FileSystem/fileSystem.h"
+#include <format>
+#include <sstream>
 
 FileSystem::FileSystem() : root(std::make_unique<Directory>("/")) {}
 
 Result FileSystem::createFile(const std::string& path) {
-    return create(path,false);
+    return createEntry(path, false);
 }
 
 Result FileSystem::createDirectory(const std::string& path) {
-    return create(path,true);
+    return createEntry(path, true);
 }
 
-ReadResult FileSystem::read(const std::string& path, size_t offset, size_t length)const{
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
-    }
-    if(node->isDirectory()){
-        return {false,"Error: can not read a directory."};
-    }
-    File* file=static_cast<File*>(node);
-    if(offset>file->size()){
-        return {false, "Error: offset exceeded file size."};
-    }
-    std::string data=file->read(offset,length);
-    return {true,"read successfuly.",std::move(data),data.size()};
-}
+ReadResult FileSystem::readEntry(
+    const std::string& path,
+    size_t offset,
+    size_t length
+) const {
+    Node* node = resolve(path);
 
-Result FileSystem::write(const std::string& path, size_t offset, const std::string& data){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    if(node->isDirectory()){
-        return {false,"Error: can not write on a directory."};
+
+    if (node->isDirectory()) {
+        return {false, "Error: can not read a directory."};
     }
-    File* file=static_cast<File*>(node);
-    if(offset>file->size()){
-        return {false, "Error: offset exceeded file size."};
-    }
-    if(file->isReadOnly()){
-        return {false,"Error: file is read_only."};
-    }
-    file->write(offset,data);
-    return {true,"written succesfuly."};
     
+    File* file = static_cast<File*>(node);
+    if (offset > file->size()) {
+        return {false, "Error: offset exceeded file size."};
+    }
+
+    std::string data = file->read(offset, length);
+    size_t bytesRead = data.size();
+
+    return {true, "read successfully.", std::move(data), bytesRead};
 }
 
-Result FileSystem::rename(const std::string& path, const std::string& newName){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+Result FileSystem::writeEntry(const std::string& path,
+                              std::size_t offset,
+                              const std::string& data
+) {
+    Node* node = resolve(path);
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    if(root.get()==node){
-        return {false,"Error: root can't renamed."};
+
+    if (node->isDirectory()) {
+        return {false, "Error: can not write on a directory."};
     }
-    if(!node->isDirectory()&&static_cast<File*>(node)->isReadOnly()){
-        return {false,"Error: file is read_only."};
+
+    File* file = static_cast<File*>(node);
+    if (file->isReadOnly()) {
+        return {false, "Error: file is read_only."};
     }
-    if(!validName(newName)){
-        return {false,"Error: Invalid Name"};
+
+    if (offset > file->size()) {
+        return {false, "Error: offset exceeded file size."};
     }
-    if(node->getParent()->hasChild(newName)){
-        return {false,"Error: "+newName+ " already exist."};
+
+    file->write(offset, data);
+    return {true, "written successfully."};
+}
+
+Result FileSystem::renameEntry(
+    const std::string& path,
+    const std::string& newName
+) {
+
+    Node* node = resolve(path);
+    
+    if (!node) {
+        return {false, "Error: no path found."};
     }
+
+    if (root.get() == node) {
+        return {false, "Error: root can't renamed."};
+    }
+
+    if (!node->isDirectory() && static_cast<File*>(node)->isReadOnly()) {
+        return {false, "Error: file is read_only."};
+    }
+
+    if (!validName(newName)) {
+        return {false, "Error: Invalid Name"};
+    }
+
+    if (node->getParent()->hasChild(newName)) {
+        return {false, "Error: " + newName + " already exist."};
+    }
+
     node->setName(newName);
-    return {true,"renamed succesfuly."};
+
+    return {true, "renamed successfully."};
 }
 
 
-Result FileSystem::remove(const std::string& path){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+Result FileSystem::removeEntry(const std::string& path) {
+    Node* node = resolve(path);
+
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    if(root.get()==node){
-        return {false,"Error: root can't removed."};
+    
+    if (root.get() == node) {
+        return {false, "Error: root can't removed."};
     }
 
-    if(!node->isDirectory()){
-        if(static_cast<File*>(node)->isReadOnly()){
-            return {false,"Error: file is read_only."};
+    if (!node->isDirectory()) {
+        if (static_cast<File*>(node)->isReadOnly()) {
+            return {false, "Error: file is read_only."};
         }
-        node->getParent()->remove(node->getName());
-        return {true,"file deleted succesfully."};
+        node->getParent()->removeChild(node->getName());
+        return {true, "file deleted successfully."};
     }
     else {
-        if(static_cast<Directory*>(node)->isEmpty()){
-            node->getParent()->remove(node->getName());
-            return {true,"directory deleted succesfully."};
+        if (static_cast<Directory*>(node)->isEmpty()) {
+            node->getParent()->removeChild(node->getName());
+            return {true, "directory deleted successfully."};
         }
-        return {false,"Error: directory is not empty."};
+        return {false, "Error: directory is not empty."};
     }
     
 }
 
-Result FileSystem::list(const std::string& path){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+Result FileSystem::listEntry(const std::string& path) {
+    Node* node = resolve(path);
+
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    if(!node->isDirectory()){
-        return {false,"Error: not a directory."};
+
+    if (!node->isDirectory()) {
+        return {false, "Error: not a directory."};
     }
-    auto List=static_cast<Directory*>(node)->list();
-    std::string res="";
-    for(auto* it:List){
-        if(it->isDirectory()){
-            res+="[d] ";
-            res+=it->getName();
-        }
-        else{
-            res+="[f] ";
-            res+=it->getName();
-        }
+
+    auto list = static_cast<Directory*>(node)->listChildren();
+
+    std::string result;
+
+    for (auto* item : list) {
+        result += item->isDirectory() ? "[d] " : "[f] ";
+        result += item->getName();
+        result += "\n";
     }
-    return {true,res};
+
+    return {true, result};
 }
 
-Result FileSystem::info(const std::string& path){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+Result FileSystem::getInfoEntry(const std::string& path) {
+    Node* node = resolve(path);
+
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    return {true,node->getInfo()};
+
+    return {true, node->getInfo()};
 }
 
-Result FileSystem::setReadOnly(const std::string& path, bool value){
-    Node* node= resolve(path);
-    if(!node){
-        return {false,"Error: no path found."};
+Result FileSystem::setReadOnly(const std::string& path, bool value) {
+    Node* node = resolve(path);
+
+    if (!node) {
+        return {false, "Error: no path found."};
     }
-    if(node->isDirectory()){
+
+    if (node->isDirectory()) {
         return {false, "Error: can't set read_only to a directory."};
     }
-    File* file=static_cast<File*>(node);
+
+    File* file = static_cast<File*>(node);
     file->setReadOnly(value);
-    return {true,"set succesfully."};
+
+    return {true, "set successfully."};
 }
 
 
-Node* FileSystem::resolve(const std::string& path)const{
-    if(!validPathSyntax(path)){
+Node* FileSystem::resolve(const std::string& path) const {
+    if (!validPathSyntax(path)) {
         return nullptr;
     }
-    Node* node= root.get();
-    for(const auto& n: splitPath(path)){
-        if(!(node->isDirectory())){
+
+    Node* node = root.get();
+
+    for (const auto& n : splitPath(path)) {
+        if (!node->isDirectory()) {
             return nullptr;
         }
-        node= static_cast<Directory*>(node)->find(n);
-        if(!node){
+        node = static_cast<Directory*>(node)->findChild(n);
+        if (!node) {
             return nullptr;
         }
     }
+
     return node;
 }
 
-bool FileSystem::validName(const std::string& name){
-    return !name.empty()&& name!="." && name!=".." && name.find('/')==std::string::npos;
+bool FileSystem::validName(const std::string& name) {
+    return !name.empty() &&
+           name != "." &&
+           name != ".." &&
+           name.find('/') == std::string::npos;
 }
 
-bool FileSystem::validPathSyntax(const std::string& name){
-    return !name.empty()&&name[0]=='/';
+bool FileSystem::validPathSyntax(const std::string& name) {
+    return !name.empty() && name[0] == '/';
 }
 
-std::vector<std::string> FileSystem::splitPath(const std::string& path){
-    std::vector<std::string> Path;
-    std::string node;
-    for(auto c: path){
-        if(c=='/'){
-            if(!node.empty()){
-                Path.push_back(node);
-                node.clear();
-            }
-        }
-        else{
-            node+=c;
+std::vector<std::string> FileSystem::splitPath(const std::string& path)
+{
+    std::vector<std::string> parts;
+    std::istringstream stream(path);
+    std::string part;
+
+    while (std::getline(stream, part, '/')) {
+        if (!part.empty()) {
+            parts.push_back(part);
         }
     }
-    if(!node.empty()){
-        Path.push_back(node);
-    }
-    return Path;
+
+    return parts;
 }
 
-Result FileSystem::create(const std::string& path, bool isDirectory){
-    if(!validPathSyntax(path)){
-        return {false,"Error: phath must start with '/'."};
-    }
-    auto Path=splitPath(path);
-    if(Path.empty()){
-        return {false, "Error: '/' is alredy exist."};
+Result FileSystem::createEntry(const std::string& path, bool isDirectory) {
+    if (!validPathSyntax(path)) {
+        return {false, "Error: path must start with '/'."};
     }
 
-    std::string newName=Path.back();
-    if(!validName(newName)){
-        return {false, "Error: Invalid name" + newName +"."};
+    auto pathParts = splitPath(path);
+    if (pathParts.empty()) {
+        return {false, "Error: '/' is already exist."};
     }
-    Path.pop_back();
-    Node* curr=root.get();
-    for(const auto& p:Path){
-        if(!curr->isDirectory()){
-            return {false, "Error: " +curr->getName()+ " is not a directory."};
+
+    std::string newName = pathParts.back();
+
+    if (!validName(newName)) {
+        return {false, std::format("Error: Invalid name {}.", newName)};
+    }
+
+    pathParts.pop_back();
+
+    Node* currentNode = root.get();
+
+    for (const auto& part : pathParts) {
+
+        if (!currentNode->isDirectory()) {
+            return {false, std::format(
+                "Error: {} is not a directory.",
+                currentNode->getName()
+            )};
         }
-        curr= static_cast<Directory*>(curr)->find(p);
-        if(!curr){
-            return {false, "Error: perant not found."};
+
+        currentNode = static_cast<Directory*>(currentNode)->findChild(part);
+
+        if (!currentNode) {
+            return {false, "Error: parent not found."};
         }
-        if(!curr->isDirectory()){
-            return {false, "Error: perant is not a directory"};
+
+        if (!currentNode->isDirectory()) {
+            return {false, std::format(
+                "Error: {} is not a directory.",
+                currentNode->getName()
+            )};
         }
     }
-        Directory* d=static_cast<Directory*>(curr);
-        if(d->hasChild(newName)){
-            return {false, "Error: "+ newName+ " is alredy exist"};
-        }
-        std::unique_ptr<Node> newNode;
-        if(isDirectory){
-            newNode=std::make_unique<Directory>(newName);
-        }
-        else{
-            newNode=std::make_unique<File>(newName);
-        }
-        d->add(std::move(newNode));
-        return {true, isDirectory? newName +" directory created successfuly":newName+" File created successfuly"};
     
+    Directory* parentDirectory = static_cast<Directory*>(currentNode);
 
+    if (parentDirectory->hasChild(newName)) {
+        return {false, std::format("Error: {} is already exist", newName)};
+    }
 
+    std::unique_ptr<Node> newNode;
+
+    if (isDirectory) {
+        newNode = std::make_unique<Directory>(newName);
+    }
+    else {
+        newNode = std::make_unique<File>(newName);
+    }
+
+    parentDirectory->addChild(std::move(newNode));
+
+    return {
+        true,
+        isDirectory 
+            ? std::format("{} directory created successfully", newName)
+            : std::format("{} file created successfully", newName)
+    };
 }

@@ -1,11 +1,11 @@
 #pragma once
+#include "Command/command.h"
 #include <memory>
 #include <string>
-#include "../Command/command.h"
 
-class CreateDirectory : public Command {
+class InfoCommand : public Command {
 public:
-    explicit CreateDirectory(std::string p);
+    explicit InfoCommand(std::string path);
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

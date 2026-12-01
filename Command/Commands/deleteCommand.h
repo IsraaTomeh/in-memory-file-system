@@ -1,12 +1,11 @@
 #pragma once
 #include <memory>
 #include <string>
-#include "../Command/command.h"
-class SetReadOnly: public Command {
-    bool value;
+#include "Command/command.h"
 
+class DeleteCommand: public Command {
 public:
-    SetReadOnly(std::string p, bool v);
+    explicit DeleteCommand(std::string path);
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

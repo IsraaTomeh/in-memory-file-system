@@ -1,10 +1,11 @@
 #pragma once
+#include "Command/command.h"
 #include <memory>
 #include <string>
-#include "../Command/command.h"
-class Delete: public Command {
+
+class ListCommand : public Command {
 public:
-    explicit Delete(std::string p);
+    explicit ListCommand(std::string path);
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

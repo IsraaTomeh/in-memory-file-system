@@ -1,13 +1,15 @@
 #pragma once
+#include "Command/command.h"
 #include <memory>
 #include <string>
-#include "../Command/command.h"
-class Write: public Command {
+
+class WriteCommand : public Command {
+private:
     size_t offset;
     std::string data;
 
 public:
-    Write(std::string p, size_t off, std::string d);
+    WriteCommand(std::string path, size_t offset, std::string data);
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

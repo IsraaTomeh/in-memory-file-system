@@ -1,12 +1,15 @@
 #pragma once
+#include "Command/command.h"
 #include <memory>
 #include <string>
-#include "../Command/command.h"
-class Rename: public Command {
+
+class RenameCommand : public Command {
+private:
     std::string newName;
 
 public:
-    Rename(std::string p, std::string n);
+    RenameCommand(std::string path, std::string newName);
+
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

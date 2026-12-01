@@ -1,10 +1,14 @@
 #pragma once
+#include "Command/command.h"
 #include <memory>
 #include <string>
-#include "../Command/command.h"
-class CreateFile: public Command {
+
+class SetReadOnlyCommand : public Command {
+private:
+    bool value;
+
 public:
-    explicit CreateFile(std::string p);
+    SetReadOnlyCommand(std::string path, bool value);
     Result validate() const override;
     std::unique_ptr<Result> execute(FileSystem& fs) override;
 };

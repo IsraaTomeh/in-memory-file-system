@@ -1,12 +1,17 @@
 #pragma once
+#include "Result/result.h"
 #include <string>
-#include "../result.h"
-struct ReadResult: public Result{
-    public:
+
+struct ReadResult : public Result {
+public:
     std::string data;
     size_t bytesRead;
 
-    ReadResult(bool s=false, std::string m="", std::string d="", size_t b=0);
-    std::string toString()const override;
-
+    ReadResult(
+        bool success = false,
+        std::string message = "",
+        std::string data = "",
+        size_t bytesRead = 0
+    );
+    std::string toString() const override;
 };

@@ -1,4 +1,4 @@
-#include "readResult.h"
+#include "Result/ReadResult/readResult.h"
 
 ReadResult::ReadResult(bool s,std::string m, std::string d, size_t b): 
     Result(s, std::move(m)), data(std::move(d)), bytesRead(b){}

@@ -1,34 +1,33 @@
-#include "node.h"
-#include "../Directory/directory.h"
+#include "Model/Node/node.h"
+#include "Model/Directory/directory.h"
 
-Node::Node(const std::string n, Directory* p) : name(std::move(n)), parent(p) {}
+Node::Node(const std::string& name, Directory* parent) : name(name), parent(parent) {}
 
-const std::string& Node::getName()const{
+const std::string& Node::getName() const {
     return name;
 }
 
-void Node::setName(const std::string& n){
-    name=n;
+void Node::setName(const std::string& name) {
+    this->name = name;
 }
 
-Directory* Node::getParent()const{
+Directory* Node::getParent() const {
     return parent;
 }
 
-void Node::setParent(Directory* p){
-    
-    parent=p;
+void Node::setParent(Directory* parent) {
+    this->parent = parent;
 }
 
-std::string Node::getPath()const{
-    if(!parent){
+std::string Node::getPath() const {
+    if (!parent) {
         return "/";
     }
-    std::string path= parent->getPath(); 
-    if(path!="/"){
-        path+= "/";
+    std::string path = parent->getPath();
+    if (path != "/") {
+        path += "/";
     }
-    return path+name;
+    return path + name;
 }
 
 
