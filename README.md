@@ -37,7 +37,11 @@ Make sure you have a C++ compiler that supports C++20 and std::format.
 
 Compile the project using:
 
+```bash
+
 g++ -std=c++20 -I. -o fs_simulator main.cpp */*.cpp */*/*.cpp
+
+```
 
 ## Run Instructions
 
