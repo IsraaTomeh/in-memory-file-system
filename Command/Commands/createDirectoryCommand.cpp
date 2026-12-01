@@ -1,22 +1,26 @@
 #include "Command/Commands/createDirectoryCommand.h"
 #include <format>
 
-CreateDirectoryCommand::CreateDirectoryCommand(std::string p): Command(std::move(p)) {}
+CreateDirectoryCommand::CreateDirectoryCommand(std::string path)
+    : Command(std::move(path)) {}
 
 Result CreateDirectoryCommand::validate() const {
-    Result res = validatePath();
-    if (!res.success){
-        return res;
+    Result result = validatePath();
+
+    if (!result.success) {
+        return result;
     }
     
     std::string name = lastPart(path);
-    if (name.empty()){
+
+    if (name.empty()) {
         return {false, "Error: '/' already exists."};
     }
 
-    if (!validateName(name)){
+    if (!validateName(name)) {
         return {false, std::format("Error: invalid directory name '{}'.", name)};
     }
+    
     return {true, "OK"};
 }
 

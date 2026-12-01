@@ -96,7 +96,6 @@ Result FileSystem::renameEntry(
     return {true, "renamed successfully."};
 }
 
-
 Result FileSystem::removeEntry(const std::string& path) {
     Node* node = resolve(path);
 
@@ -143,7 +142,6 @@ Result FileSystem::listEntry(const std::string& path) {
     for (auto* item : list) {
         result += item->isDirectory() ? "[d] " : "[f] ";
         result += item->getName();
-        result += "\n";
     }
 
     return {true, result};

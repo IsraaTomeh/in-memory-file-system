@@ -1,11 +1,19 @@
 #include "Result/ReadResult/readResult.h"
 
-ReadResult::ReadResult(bool s,std::string m, std::string d, size_t b): 
-    Result(s, std::move(m)), data(std::move(d)), bytesRead(b){}
+ReadResult::ReadResult(
+    bool s,
+    std::string message,
+    std::string data,
+    size_t bytesRead
+)
+    : Result(s, std::move(message)),
+      data(std::move(data)),
+      bytesRead(bytesRead) {}
 
-std::string ReadResult::toString()const{
-    if(!success){
+std::string ReadResult::toString() const {
+    if (!success) {
         return message;
     }
-    return data.empty()? "(no data)":data;
+
+    return data.empty() ? "(no data)" : data;
 }
